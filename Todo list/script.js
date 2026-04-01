@@ -1,3 +1,9 @@
+/**
+ * TaskFlow - Modern To-Do List Application
+ * A vanilla JavaScript task management application with local storage persistence
+ * @author Rajavardhan-714
+ */
+
 // ===== DOM Elements =====
 const taskForm = document.getElementById('task-form');
 const taskInput = document.getElementById('task-input');
@@ -8,18 +14,29 @@ const clearCompletedBtn = document.getElementById('clear-completed-btn');
 const filterBtns = document.querySelectorAll('.filter-btn');
 
 // ===== State =====
+// Load tasks from localStorage or initialize empty array
 let tasks = JSON.parse(localStorage.getItem('taskflow-tasks')) || [];
+// Current filter state: 'all', 'active', or 'completed'
 let currentFilter = 'all';
 
 // ===== Persistence =====
+/**
+ * Saves the current tasks array to localStorage
+ * Enables data persistence across browser sessions
+ */
 function saveTasks() {
   localStorage.setItem('taskflow-tasks', JSON.stringify(tasks));
 }
 
 // ===== Rendering =====
+/**
+ * Main render function that updates the UI based on current state
+ * Filters tasks, creates DOM elements, and attaches event listeners
+ */
 function render() {
   taskList.innerHTML = '';
 
+  // Filter tasks based on current filter setting
   const filtered = tasks.filter(task => {
     if (currentFilter === 'active') return !task.completed;
     if (currentFilter === 'completed') return task.completed;
@@ -69,18 +86,26 @@ function render() {
 }
 
 // ===== Add Task =====
+/**
+ * Creates a new task and adds it to the beginning of the tasks array
+ * @param {string} text - The task description
+ */
 function addTask(text) {
   const task = {
-    id: Date.now().toString(),
+    id: Date.now().toString(),  // Use timestamp as unique ID
     text: text.trim(),
     completed: false,
   };
-  tasks.unshift(task);
+  tasks.unshift(task);  // Add to beginning for newest-first ordering
   saveTasks();
   render();
 }
 
 // ===== Toggle Task =====
+/**
+ * Toggles the completion status of a task
+ * @param {string} id - The unique task ID
+ */
 function toggleTask(id) {
   tasks = tasks.map(t => (t.id === id ? { ...t, completed: !t.completed } : t));
   saveTasks();
@@ -88,8 +113,14 @@ function toggleTask(id) {
 }
 
 // ===== Delete Task =====
+/**
+ * Deletes a task with a slide-out animation
+ * @param {string} id - The unique task ID
+ * @param {HTMLElement} element - The task's DOM element for animation
+ */
 function deleteTask(id, element) {
   element.classList.add('removing');
+  // Wait for animation to complete before removing from state
   element.addEventListener('animationend', () => {
     tasks = tasks.filter(t => t.id !== id);
     saveTasks();
@@ -98,6 +129,9 @@ function deleteTask(id, element) {
 }
 
 // ===== Clear Completed =====
+/**
+ * Removes all completed tasks from the list
+ */
 function clearCompleted() {
   tasks = tasks.filter(t => !t.completed);
   saveTasks();
@@ -105,6 +139,10 @@ function clearCompleted() {
 }
 
 // ===== Count =====
+/**
+ * Updates the task counter display in the footer
+ * Shows count of active tasks and total tasks
+ */
 function updateCount() {
   const active = tasks.filter(t => !t.completed).length;
   const total = tasks.length;
@@ -112,8 +150,13 @@ function updateCount() {
 }
 
 // ===== Filter =====
+/**
+ * Changes the current filter and updates the UI
+ * @param {string} filter - The filter to apply ('all', 'active', or 'completed')
+ */
 function setFilter(filter) {
   currentFilter = filter;
+  // Update active state on filter buttons
   filterBtns.forEach(btn => {
     btn.classList.toggle('active', btn.dataset.filter === filter);
   });
